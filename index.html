@@ -296,7 +296,7 @@ Animals:['an animal','animal','animals?|fauna|mammals?|birds?|fish|reptiles?|amp
 Countries:['a country','country','(?:sovereign state|member states of the united nations|country in|countries in|island country)'],
 Cities:['a city or town','city','city|cities|towns?|capital|municipality|municipalities|settlements?|populated places?|villages?|communes?'],
 "Boys' names":['a first name','given name','given names?|first names?|masculine|unisex'],"Girls' names":['a first name','given name','given names?|first names?|feminine|unisex'],
-'Fruit and vegetables':['a fruit or vegetable','fruit vegetable','fruits?|vegetables?|berry|berries|legumes?|squashes|citrus|edible|cultivars?|root vegetables?|herbs?'],
+'Fruit and vegetables':['a fruit or vegetable','fruit','fruits?|vegetables?|berry|berries|legumes?|squashes|citrus|edible|cultivars?|root vegetables?|herbs?'],
 Jobs:['a job','occupation','occupations?|professions?|jobs?|tradesm[ae]n|workers?|person who|someone who|practitioners?|professionals?|crafts?m[ae]n|officers?|positions of authority|titles'],
 Sports:['a sport','sport','sports?|martial arts?|athletics|racing|ball games?|team games?|physical exercise|olympic'],
 'Things you wear':['something you wear','clothing','clothing|clothes|garments?|footwear|shoes?|hats?|headgear|jewell?ery|fashion|worn|eyewear|underwear|dresses|accessor(?:y|ies)|costumes?'],
@@ -306,13 +306,13 @@ Drinks:['a drink','drink','drinks?|beverages?|juices?|beers?|wines?|spirits?|liq
 'Parts of the body':['a part of the body','anatomy','anatomy|anatomical|human body|organs?|bones?|muscles?|joints?|limbs?|glands?|teeth|body part|skeleton|human head and neck'],
 Desserts:['a dessert','dessert','desserts?|cakes?|pastr(?:y|ies)|pies?|puddings?|ice cream|sweets?|confectionery|confections?|cookies?|biscuits?|candy|candies|chocolate'],
 'Fictional characters':['a character','fictional character','fictional|characters?|protagonist|superhero(?:es)?|folklore|mythology'],
-'Famous people':['a famous person','person biography','births|living people|deaths|people|born'],
-Films:['a film','film','films?|movies?'],Books:['a book','book novel','novels?|books?|plays?|poems?|memoirs?|literature|short stor(?:y|ies)|comics?|manga|epic'],
+'Famous people':['a famous person','person','births|living people|deaths|people|born'],
+Films:['a film','film','films?|movies?'],Books:['a book','book','novels?|books?|plays?|poems?|memoirs?|literature|short stor(?:y|ies)|comics?|manga|epic'],
 Colours:['a colour','color','colou?rs?|shades?|pigments?|hues?|dyes?'],
 Birds:['a bird','bird','birds?|poultry|fowl|parrots?|raptors?|ducks?|owls?|finch(?:es)?'],
-'Board and card games':['a board or card game','board game card game','board games?|card games?|tabletop|chess|solitaire|patience|dice games?|party games?|tile-based|word games?'],
-'School subjects':['a school subject','academic subject','academic|sciences?|humanities|languages?|mathematics|arts?|education|disciplines?|field of study|branch of|study of'],
-'Trees and flowers':['a tree or flower','plant tree flower','plants?|trees?|flowers?|shrubs?|flora|conifers?|genus of|garden plants|angiosperms?|rosids|asterids']};
+'Board and card games':['a board or card game','game','board games?|card games?|tabletop|chess|solitaire|patience|dice games?|party games?|tile-based|word games?'],
+'School subjects':['a school subject','subject','academic|sciences?|humanities|languages?|mathematics|arts?|education|disciplines?|field of study|branch of|study of'],
+'Trees and flowers':['a tree or flower','plant','plants?|trees?|flowers?|shrubs?|flora|conifers?|genus of|garden plants|angiosperms?|rosids|asterids']};
 const NATIONS='Afghanistan,Albania,Algeria,Andorra,Angola,Antigua and Barbuda,Argentina,Armenia,Australia,Austria,Azerbaijan,Bahamas,Bahrain,Bangladesh,Barbados,Belarus,Belgium,Belize,Benin,Bhutan,Bolivia,Bosnia and Herzegovina,Bosnia,Botswana,Brazil,Brunei,Bulgaria,Burkina Faso,Burundi,Cambodia,Cameroon,Canada,Cape Verde,Cabo Verde,Central African Republic,Chad,Chile,China,Colombia,Comoros,Congo,Democratic Republic of the Congo,Republic of the Congo,Costa Rica,Croatia,Cuba,Cyprus,Czech Republic,Czechia,Denmark,Djibouti,Dominica,Dominican Republic,East Timor,Ecuador,Egypt,El Salvador,England,Equatorial Guinea,Eritrea,Estonia,Eswatini,Ethiopia,Fiji,Finland,France,Gabon,Gambia,Georgia,Germany,Ghana,Great Britain,Greece,Grenada,Guatemala,Guinea,Guinea-Bissau,Guyana,Haiti,Holland,Honduras,Hungary,Iceland,India,Indonesia,Iran,Iraq,Ireland,Israel,Italy,Ivory Coast,Jamaica,Japan,Jordan,Kazakhstan,Kenya,Kiribati,Kosovo,Kuwait,Kyrgyzstan,Laos,Latvia,Lebanon,Lesotho,Liberia,Libya,Liechtenstein,Lithuania,Luxembourg,Madagascar,Malawi,Malaysia,Maldives,Mali,Malta,Marshall Islands,Mauritania,Mauritius,Mexico,Micronesia,Moldova,Monaco,Mongolia,Montenegro,Morocco,Mozambique,Myanmar,Namibia,Nauru,Nepal,Netherlands,New Zealand,Nicaragua,Niger,Nigeria,North Korea,North Macedonia,Northern Ireland,Norway,Oman,Pakistan,Palau,Palestine,Panama,Papua New Guinea,Paraguay,Peru,Philippines,Poland,Portugal,Republic of Ireland,Romania,Russia,Rwanda,Saint Kitts and Nevis,Saint Lucia,Saint Vincent and the Grenadines,Samoa,San Marino,Sao Tome and Principe,Saudi Arabia,Scotland,Senegal,Serbia,Seychelles,Sierra Leone,Singapore,Slovakia,Slovenia,Solomon Islands,Somalia,South Africa,South Korea,South Sudan,Spain,Sri Lanka,St Lucia,Sudan,Suriname,Swaziland,Sweden,Switzerland,Syria,Taiwan,Tajikistan,Tanzania,Thailand,Timor-Leste,Togo,Tonga,Trinidad and Tobago,Tunisia,Turkey,Turkmenistan,Tuvalu,Turkiye'.split(',');
 {const c=CATS.find(c=>c.t=='Countries');c.more=NATIONS} // used for checking and spelling, not by the computer rivals
 const listed=(a,c)=>{const k=same(words(a));return CATS[c].w.concat(CATS[c].more||[]).some(e=>same(words(e))==k)};
@@ -331,11 +331,12 @@ async function look(a,c){
   return-2}
  if(C.t=='Countries')return-1;
  const fits=new RegExp('\\b(?:'+F[2]+')\\b'),k=same(w),wide=C.n;
- const direct=(await wiki({titles:a.trim(),redirects:1})),clear=direct.filter(p=>!p.pageprops);
+ const direct=(await wiki({titles:[...new Set([a.trim(),w.join(' '),w.join(' ').replace(/([^s])s$/,'$1')])].join('|'),redirects:1})),clear=direct.filter(p=>!p.pageprops);
  if(clear.some(p=>fits.test(about(p))))return 1;
- const found=await wiki({generator:'search',gsrsearch:plain+' '+F[1],gsrlimit:8,redirects:1});
- if(found.some(p=>{const t=words(p.title.replace(/\s*\(.*\)$/,'')),x=about(p);
-  return !p.pageprops&&fits.test(x)&&(same(t)==k||wide&&(w.every(y=>t.includes(y))||(' '+raw(p.extract||'').join(' ')+' ').includes(' '+w.join(' ')+' ')))}))return 1;
+ // Wikipedia only returns pages holding every search word, so add one hint at most, then try with none
+ const match=p=>{const t=words(p.title.replace(/\s*\(.*\)$/,'')),x=about(p);
+  return !p.pageprops&&fits.test(x)&&(same(t)==k||wide&&(w.every(y=>t.includes(y))||(' '+raw(p.extract||'').join(' ')+' ').includes(' '+w.join(' ')+' ')))};
+ for(const q of new Set([w.join(' ')+' '+F[1],w.join(' ')]))if((await wiki({generator:'search',gsrsearch:q,gsrlimit:8,redirects:1})).some(match))return 1;
  if(w.length>1&&!odd.length&&!C.n&&!TITLES.test(C.t)&&listed(w[w.length-1],c))return 0; // "red apple": fair, but let people decide
  return odd.length&&!direct.length?-2:-1}
 async function factCheck(){
