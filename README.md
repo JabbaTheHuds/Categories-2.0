@@ -1,4 +1,4 @@
-# Hughs’s Categories 2.0
+# Hughs’s Scatagories
 
 A phone-friendly word party game. Spin the wheel for a letter, then write an answer for each of 3 categories before time runs out. Only answers nobody else wrote will score.
 
