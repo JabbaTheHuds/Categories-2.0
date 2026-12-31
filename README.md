@@ -19,6 +19,7 @@ Players enter their names, then wait in the queue until everyone has said yes.
 - Players can build a character from original parts: body, pattern, eyes, mouth, hats and hair, glasses and extras.
 - Small spelling mistakes are fixed, and little words such as "The" are skipped.
 - Answers are fact-checked against the game's own lists and Wikipedia. Open-ended categories only get a real-word check, and players can overrule any result. Answers that aren't in the game's lists are sent to Wikipedia as searches. The host can turn fact-checking off.
+- In online games, players who press "I'm done" can draw while they wait. "Not done" goes back to their answers. Drawings stay on that player's phone.
 - The end screen shows everyone's answers and who wrote the same thing.
 - The game in progress is saved in the browser.
 
