@@ -64,6 +64,12 @@ input.code{text-transform:uppercase;font:400 32px "Lilita One","Arial Black",san
 .pens{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.pens button{width:44px;height:44px;padding:0;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--line);display:grid;place-items:center}
 .pens [aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}.pens .w{width:auto;border-radius:12px;padding:0 14px;background:#eceef5}.pens i{border-radius:50%;background:var(--ink)}
 [hidden]{display:none!important}
+.hub{display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:10px}.hub button{background:#eceef5;padding:12px;display:grid;justify-items:center;gap:8px;text-align:center;border-radius:16px;align-content:start}.hub button:first-child{grid-column:1/-1;grid-template-columns:52px auto;justify-content:center;align-items:center}.hub svg{width:52px;height:52px}.hub b{line-height:1.2;font-weight:900}.hub small{display:block;font-weight:500;font-size:13px;color:var(--soft);margin-top:3px}
+.th{display:flex;align-items:center;gap:12px}.th button{background:#eceef5;padding:6px 12px;flex:none}.th h2{font-size:22px}#ts{font-weight:700;margin:8px 0;font-size:15px}#toy{scroll-margin-top:84px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#toy button{touch-action:manipulation}
+.tb{position:relative;display:grid;justify-items:center}#pad #tc{width:min(100%,calc(min(46vh,440px)*var(--r)));height:auto;cursor:pointer;border-radius:12px;border:2px solid var(--line);touch-action:none}.tov{position:absolute;inset:0;display:grid;place-content:center;gap:12px;text-align:center;background:rgba(255,255,255,.88);border-radius:12px;font-size:28px}
+.tk{display:flex;gap:8px;margin-top:10px}.tk button{flex:1;min-height:56px;background:var(--b);color:#fff;display:grid;place-items:center;touch-action:none!important}.tk svg{width:26px;height:26px}.tk button:active{background:var(--ink)}.hl button{font:400 20px/1.2 "Lilita One","Arial Black",sans-serif}.hl small{font:700 13px "Nunito Sans",sans-serif}#toy button:disabled{opacity:.45}
+.cd{display:flex;justify-content:center;align-items:center;gap:12px}.cd span{width:96px;height:130px;border-radius:14px;border:3px solid var(--ink);display:grid;place-items:center;font-size:54px;background:#fff;color:var(--p)}.cd .sm{width:62px;height:84px;font-size:32px;opacity:.5}
+.pr{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.pr button{height:min(12vh,92px);background:var(--b);padding:4px;display:grid;place-items:center}.pr .up{background:#eceef5}.pr .ok{background:#d6f3e3}.pr .tok{width:auto;height:min(10vh,76px)}
 .count{font-size:96px;line-height:1}
 fieldset{border:0;padding:0;margin:0}legend{font-weight:900;padding:0;margin-bottom:6px}
 .seg{display:flex;gap:4px;background:#eceef5;border-radius:14px;padding:4px}
@@ -172,7 +178,7 @@ const NUM=3; // categories per round
 const LET='ABCDEFGHIJKLMNOPRSTW',BOTS=['Pip','Marlo','Odette'];
 const $=q=>document.querySelector(q),app=$('#app'),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const pick=a=>a[Math.random()*a.length|0],shuf=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-const fresh=()=>({scr:'home',mode:'solo',names:['',''],you:'',rot:0,yes:[],bots:2,skill:1,rounds:3,secs:60,used:[],code:'',msg:'',gone:[],fin:[],votes:{},log:[],av:[],avs:[],ink:[],inkFor:'',pen:0,nib:1,fix:[],chk:[],checking:'',fact:true,dbl:true,snd:true});
+const fresh=()=>({scr:'home',mode:'solo',names:['',''],you:'',rot:0,yes:[],bots:2,skill:1,rounds:3,secs:60,used:[],code:'',msg:'',gone:[],fin:[],votes:{},log:[],av:[],avs:[],ink:[],inkFor:'',toy:'',pen:0,nib:1,fix:[],chk:[],checking:'',fact:true,dbl:true,snd:true});
 let S=fresh(),tick=0,ac=null,busy=false;
 const KEY='spin-a-letter-v1',save=()=>{S.at=Date.now();try{(S.mode=='online'?sessionStorage:localStorage).setItem(KEY,JSON.stringify(S))}catch{}};
 
@@ -219,12 +225,12 @@ const disp=(i,p,x)=>{const k=i+':'+p,v=S.votes[k];if(!v||!live().some(q=>v[q]))r
  return S.over[k]?` by ${t.d} ${t.d==1?'vote':'votes'}`:` · ${t.d} of ${t.need} ${t.need==1?'vote':'votes'} to ${x.base?'remove':'allow'} it`+(x.soft&&v[p]?' (the writer’s doesn’t count)':'')};
 // Drawing pad for players who have finished. Drawings stay on this phone.
 const PENS=[['#1b1a2b','Black'],['#e3215c','Pink'],['#d85a00','Orange'],['#f5b900','Yellow'],['#0b8a5f','Green'],['#2446d8','Blue'],['#7a35c9','Purple'],['#8a4b1f','Brown'],['#ffffff','Eraser']],NIBS=[[5,'Thin'],[12,'Medium'],[26,'Thick']];
-const PAD=()=>`<div class="sheet" id="pad" hidden><h2 style="font-size:24px;margin-bottom:10px">Draw while you wait</h2><canvas id="cv" role="img" aria-label="Drawing pad"></canvas><div class="pens">${PENS.map(([c,n],i)=>`<button data-a="pen" data-i="${i}" aria-pressed="${S.pen==i}" aria-label="${n}" ${i==8?'class="w">Eraser':`style="background:${c}">`}</button>`).join('')}</div><div class="pens">${NIBS.map(([w,n],i)=>`<button data-a="nib" data-i="${i}" aria-pressed="${S.nib==i}" aria-label="${n} line" style="background:#fff"><i style="width:${w}px;height:${w}px"></i></button>`).join('')}<button class="w" data-a="undo">Undo</button><button class="w" data-a="wipe">Clear</button></div><p class="hint" style="margin-top:12px">Your answers are saved. Press “Not done” at the top to change them.</p></div>`;
+const PAD=()=>`<div class="sheet" id="pad" hidden><div id="hub"></div><div id="toy" hidden></div><div id="draw" hidden><div class="th" style="margin-bottom:10px"><button data-t="hub">All games</button><h2>Drawing pad</h2></div><canvas id="cv" role="img" aria-label="Drawing pad"></canvas><div class="pens">${PENS.map(([c,n],i)=>`<button data-a="pen" data-i="${i}" aria-pressed="${S.pen==i}" aria-label="${n}" ${i==8?'class="w">Eraser':`style="background:${c}">`}</button>`).join('')}</div><div class="pens">${NIBS.map(([w,n],i)=>`<button data-a="nib" data-i="${i}" aria-pressed="${S.nib==i}" aria-label="${n} line" style="background:#fff"><i style="width:${w}px;height:${w}px"></i></button>`).join('')}<button class="w" data-a="undo">Undo</button><button class="w" data-a="wipe">Clear</button></div></div></div>`;
 const HINT={solo:'You against computer rivals. Dodge their answers to score.',pass:'One phone, taken in turns. Everyone gets the same letter and list.',paper:'The phone spins, shows the list and keeps time. Everyone writes on paper.'};
 
 const V={
 home:()=>`<div class="home"><h1>Hughs’s Scatagories</h1><p style="margin:-6px auto 0">An unofficial fan game</p>${wheel()}<p>One letter, 3 categories. Only answers nobody else wrote will score.</p><div class="menu"><button class="mine" data-a="edit" data-i="me">${face(mine)}Make your character</button><button class="go" data-a="mode" data-v="online">Play online<small>2 to 10 players, each on their own phone</small></button><button class="go b" data-a="mode" data-v="solo">Play solo<small>You against computer rivals</small></button><button class="go b" data-a="mode" data-v="pass">Pass the phone<small>2 to 10 players, one phone</small></button><button class="go k" data-a="mode" data-v="paper">Pen and paper<small>The phone keeps time, you all write</small></button></div><button class="quiet" data-a="go" data-v="rules">How to play</button></div>`,
-rules:()=>`<div class="wrap"><button data-a="go" data-v="home">Back</button><section class="sheet rules"><h2>How to play</h2><div class="cols"><ul><li>Spin the wheel, then write one answer per category before time runs out.</li><li>Every answer must start with the letter. Little words like The, A and My are skipped, so The Hobbit works for H. In titles, names and sayings, the little word can count too.</li><li>Small spelling mistakes are fixed for you.</li><li>Answers are fact-checked using the game’s own lists, Wikipedia and Open Library. For open-ended categories, such as Reasons to be late, it only checks that the words are real. You can always overrule it.</li><li>For people and characters, the first or last name can match.</li><li>You can’t use the same answer twice in one round.</li><li>Finished early in an online game? Press “I’m done” to draw while you wait, or “Not done” to go back to your answers.</li></ul><ul><li>An answer nobody else gave scores 1. If two players match, both get nothing.</li><li>With the extra point on, Peter Pan scores 2 for P. Each word counts once, and 3 points is the most for one answer.</li><li>Online, tap a score to vote. If the game couldn’t confirm an answer, a third of the other players can allow it. Any other change needs a majority.</li><li>The wheel has 20 letters: no Q, U, V, X, Y or Z.</li></ul></div><p class="hint" style="margin-top:16px">Based on the classic Scattergories rules, which editions play over two to four rounds. This is an unofficial fan version, not connected to the game’s publishers. Background: <a href="https://en.wikipedia.org/wiki/Scattergories">Wikipedia</a>, <a href="https://www.geekyhobbies.com/scattergories-rules/">Geeky Hobbies</a>.</p></section></div>`,
+rules:()=>`<div class="wrap"><button data-a="go" data-v="home">Back</button><section class="sheet rules"><h2>How to play</h2><div class="cols"><ul><li>Spin the wheel, then write one answer per category before time runs out.</li><li>Every answer must start with the letter. Little words like The, A and My are skipped, so The Hobbit works for H. In titles, names and sayings, the little word can count too.</li><li>Small spelling mistakes are fixed for you.</li><li>Answers are fact-checked using the game’s own lists, Wikipedia and Open Library. For open-ended categories, such as Reasons to be late, it only checks that the words are real. You can always overrule it.</li><li>For people and characters, the first or last name can match.</li><li>You can’t use the same answer twice in one round.</li><li>Finished early in an online game? Press “I’m done” to draw or play mini games while you wait, or “Not done” to go back to your answers.</li></ul><ul><li>An answer nobody else gave scores 1. If two players match, both get nothing.</li><li>With the extra point on, Peter Pan scores 2 for P. Each word counts once, and 3 points is the most for one answer.</li><li>Online, tap a score to vote. If the game couldn’t confirm an answer, a third of the other players can allow it. Any other change needs a majority.</li><li>The wheel has 20 letters: no Q, U, V, X, Y or Z.</li></ul></div><p class="hint" style="margin-top:16px">Based on the classic Scattergories rules, which editions play over two to four rounds. This is an unofficial fan version, not connected to the game’s publishers. Background: <a href="https://en.wikipedia.org/wiki/Scattergories">Wikipedia</a>, <a href="https://www.geekyhobbies.com/scattergories-rules/">Geeky Hobbies</a>.</p></section></div>`,
 setup:()=>`<div class="wrap setup stack"><div class="top"><button data-a="go" data-v="home">Back</button><h2>${{solo:'Play solo',pass:'Pass the phone',paper:'Pen and paper'}[S.mode]}</h2></div><p>${HINT[S.mode]}</p>
 <div class="sheet stack">${S.mode=='solo'?`<div><label for="you" style="font-weight:900">Your name</label><div class="name" style="margin-top:6px">${editBtn('me','your character')}<input id="you" data-you="1" maxlength="16" autocomplete="off" placeholder="Enter your name" value="${esc(S.you)}"></div></div><fieldset><legend>Rivals</legend>${seg('bots',[[1,1],[2,2],[3,3]])}</fieldset><fieldset><legend>How sharp are they?</legend>${seg('skill',[[0,'Sleepy'],[1,'Sharp'],[2,'Fierce']])}</fieldset>`:
 `<fieldset><legend>Who’s playing?</legend>${S.names.map((n,i)=>`<div class="name">${editBtn(i,'player '+(i+1))}<input id="nm${i}" data-n="${i}" maxlength="16" aria-label="Name of player ${i+1}" placeholder="Player ${i+1} name" value="${esc(n)}" autocomplete="off">${S.names.length>2?`<button class="x" data-a="del" data-i="${i}" aria-label="Remove player ${i+1}">✕</button>`:''}</div>`).join('')}${S.names.length<MAX?'<button data-a="add" style="background:#eceef5">Add a player</button>':''}</fieldset>`}
@@ -625,14 +631,134 @@ function paintPad(){
  const from=S.ink.map(l=>!!l.x).lastIndexOf(true);S.ink.slice(from+1).forEach(l=>stroke(g,l,w,h));if(now)stroke(g,now,w,h)}
 function padMode(){
  const p=$('#pad'),b=$('#box'),fin=!!S.fin[S.me];if(!p||!b)return;
- const id=S.r+S.letter+S.cats;if(S.inkFor!=id){S.inkFor=id;S.ink=[]}
- if(p.hidden==fin){p.hidden=!fin;b.hidden=fin;now=null;if(fin){document.activeElement?.blur?.();scrollTo(0,0)}}
+ const id=S.r+S.letter+S.cats;if(S.inkFor!=id){S.inkFor=id;S.ink=[];S.toy=''}
+ if(p.hidden==fin){p.hidden=!fin;b.hidden=fin;now=null;if(fin){document.activeElement?.blur?.();scrollTo(0,0);if(!$('#hub').innerHTML)toyShow(S.toy||'')}}
  if(fin)paintPad()}
 {const at=e=>{const c=$('#cv').getBoundingClientRect(),k=1000/c.width;return[Math.round((e.clientX-c.left)*k),Math.round((e.clientY-c.top)*k)]};
  app.addEventListener('pointerdown',e=>{if(e.target.id!='cv'||now||e.button)return;e.preventDefault();try{e.target.setPointerCapture(e.pointerId)}catch{}now={c:S.pen,w:S.nib,p:at(e),id:e.pointerId};paintPad()});
  app.addEventListener('pointermove',e=>{if(!now||e.pointerId!=now.id||!$('#cv'))return;(e.getCoalescedEvents?.()||[e]).concat(e).forEach(x=>{const q=at(x),n=now.p.length;if(Math.hypot(q[0]-now.p[n-2],q[1]-now.p[n-1])>3)now.p.push(...q)});paintPad()});
  const lift=e=>{if(!now||e.pointerId!=now.id)return;const{c,w,p}=now;now=null;S.ink.push({c,w,p});let n=S.ink.reduce((a,l)=>a+(l.p?.length||0),0);while(n>40000)n-=S.ink.shift().p?.length||0;paintPad();save()};
  app.addEventListener('pointerup',lift);app.addEventListener('pointercancel',lift);addEventListener('resize',()=>paintPad())}
+// ---- Mini games for players who have finished. They run only on this phone and never touch the real scores.
+const ARC='hughs-arcade';let arc={};try{arc=JSON.parse(localStorage.getItem(ARC))||{}}catch{}
+arc={coins:Math.min(1e6,Math.max(0,Number.isFinite(arc.coins)?arc.coins|0:100)),best:arc.best&&typeof arc.best=='object'?arc.best:{}};
+const arcSave=()=>{try{localStorage.setItem(ARC,JSON.stringify(arc))}catch{}};
+const sq=(x,y,c,w=11)=>`<rect x="${x}" y="${y}" width="${w}" height="${w}" rx="3" fill="${c}"/>`;
+const TOYS=[['draw','Drawing pad','Doodle while you wait',ln('M8 32q8-20 14-8t12-12',CO[1],5)],
+['blocks','Block Drop','Fill rows to clear them',sq(14,2,CO[0])+sq(2,26,CO[1])+sq(14,14,CO[0])+sq(14,26,CO[1])+sq(26,26,CO[2])],
+['cards','Higher or Lower','Bet pretend coins',`<rect x="4" y="6" width="20" height="28" rx="4" fill="${CO[0]}"/><rect x="17" y="8" width="20" height="28" rx="4" fill="#fff" stroke="${INK}" stroke-width="2"/>`+ln('M27 28V15M22 20l5-5 5 5',CO[1],3)],
+['snake','Hungry Snake','Eat stars, don’t bite yourself',ln('M6 32h14q6 0 6-7t6-7',CO[2],8)+dot(33,17,1.6,'#fff')+`<g fill="#f5b900">${star(12,12,7)}</g>`],
+['hop','Sky Hop','Tap to fly through the gaps',`<rect x="26" y="0" width="9" height="13" rx="2" fill="${CO[4]}"/><rect x="26" y="28" width="9" height="12" rx="2" fill="${CO[4]}"/>`+dot(12,20,8,CO[1])+dot(15,18,2,'#fff')],
+['pop','Bubble Pop','Pop them before they escape',dot(13,24,10,CO[14])+dot(29,13,7,CO[16])+dot(31,31,5,CO[13])+dot(10,20,2.5,'#fff')],
+['pairs','Match the Faces','Find all 6 pairs',dot(13,20,10,CO[3])+dot(28,20,10,CO[3])+[10,16,25,31].map(x=>dot(x,18,1.6,'#fff')).join('')]];
+const HUB=()=>`<h2 style="font-size:24px">Pick a game while you wait</h2><p class="hint" style="margin:4px 0 12px">Your answers are saved. Press “Not done” at the top to change them.</p><div class="hub">${TOYS.map(([k,n,d,i])=>`<button data-t="open" data-k="${k}"><svg viewBox="0 0 40 40" aria-hidden="true">${i}</svg><b>${n}<small>${k=='cards'?`You have ${arc.coins} pretend coins`:arc.best[k]?`Best: ${arc.best[k]}${k=='pairs'?' turns':''}`:d}</small></b></button>`).join('')}</div>`;
+let toy=null;
+const toyHead=(n,note='')=>`<div class="th"><button data-t="hub">All games</button><h2>${n}</h2></div><p id="ts" role="status">${note}</p>`;
+const pads=a=>`<div class="tk">${a.map(([k,l,t])=>`<button data-t="key" data-k="${k}" aria-label="${l}">${t}</button>`).join('')}</div>`;
+const arrow=r=>`<svg viewBox="0 0 24 24" aria-hidden="true" style="transform:rotate(${r}deg)"><path d="M12 5v14M6 11l6-6 6 6" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const TURN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.500-5.400M17.500 2.500v4.500h-4.500" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function toyShow(k){
+ toy=null;const hub=$('#hub');if(!hub)return;S.toy=k=='draw'?k:'';
+ hub.hidden=!!k;$('#draw').hidden=k!='draw';$('#toy').hidden=!k||k=='draw';$('#toy').innerHTML='';
+ if(!k)hub.innerHTML=HUB();else if(k=='draw')paintPad();else GAMES[k]();
+ save()}
+const points=(k,n,extra='')=>{if(n>(+arc.best[k]||0)){arc.best[k]=n;arcSave()}const e=$('#ts');if(e)e.textContent=`Score ${n} · Best ${arc.best[k]||0}${extra}`};
+// A canvas game: make() returns {step(seconds), draw(ctx), key(name), tap(x,y), swipe(name)}
+function board2d(k,w,h,label,keys,make){
+ const name=TOYS.find(t=>t[0]==k)[1];
+ $('#toy').innerHTML=toyHead(name)+`<div class="tb"><canvas id="tc" role="img" aria-label="${label}" style="aspect-ratio:${w}/${h};--r:${w/h}"></canvas><div class="tov" id="tov" hidden><b class="d">Game over</b><button class="go" data-t="open" data-k="${k}">Play again</button></div></div>${keys?pads(keys):''}`;
+ const c=$('#tc'),x=c.getContext('2d'),me=toy=make();let last=0;c.width=w*3;c.height=h*3;
+ me.end=()=>{me.over=true;beep(220,.4);const o=$('#tov');if(o&&toy==me)o.hidden=false};
+ me.start?.();
+ const f=t=>{if(toy!=me||!c.isConnected)return;requestAnimationFrame(f);if($('#pad').hidden){last=t;return}
+  const dt=Math.min(.05,(t-last)/1000||0);last=t;if(!me.over)me.step(dt);if(toy!=me)return;x.setTransform(3,0,0,3,0,0);x.clearRect(0,0,w,h);me.draw(x)};
+ requestAnimationFrame(f);
+ let s=null;const pt=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*w/r.width,(e.clientY-r.top)*h/r.height]};
+ c.addEventListener('pointerdown',e=>{e.preventDefault();s=pt(e);if(!me.over)me.tap?.(...s)});
+ c.addEventListener('pointermove',e=>{if(!s||!me.swipe||me.over)return;const q=pt(e),dx=q[0]-s[0],dy=q[1]-s[1];if(Math.hypot(dx,dy)<16)return;me.swipe(Math.abs(dx)>Math.abs(dy)?dx>0?'right':'left':dy>0?'down':'up');s=q});
+ c.addEventListener('pointerup',()=>s=null);c.addEventListener('pointercancel',()=>s=null);
+ $('#toy').scrollIntoView({block:'start'})}
+const cell=(x,X,Y,z,c)=>{x.fillStyle=c;x.beginPath();x.roundRect?x.roundRect(X+.75,Y+.75,z-1.5,z-1.5,4):x.rect(X+.75,Y+.75,z-1.5,z-1.5);x.fill()};
+const spike=(x,X,Y,r,c)=>{x.fillStyle=c;x.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,q=i%2?r*.45:r;x.lineTo(X+q*Math.cos(a),Y+q*Math.sin(a))}x.fill()};
+const GAMES={
+blocks(){board2d('blocks',160,260,'Falling blocks',[['left','Move left',arrow(-90)],['turn','Turn the piece',TURN],['right','Move right',arrow(90)],['down','Drop',arrow(180)]],()=>{
+ const C=8,R=13,Z=20,P=[[[0,0],[1,0]],[[-1,0],[0,0],[1,0]],[[0,0],[1,0],[0,1]],[[0,0],[1,0],[0,1],[1,1]],[[-1,0],[0,0],[1,0],[0,1],[0,-1]],[[-1,0],[0,0],[1,0],[1,1]],[[-1,0],[0,0],[1,0],[-1,1]],[[-1,0],[1,0],[0,0],[-1,1],[1,1]]];
+ let g=Array.from({length:R},()=>Array(C).fill(0)),p,t=0,n=0,rows=0;
+ const fits=(c,X,Y)=>c.every(([a,b])=>X+a>=0&&X+a<C&&Y+b<R&&(Y+b<0||!g[Y+b][X+a]));
+ const next=()=>{const i=[0,1,1,2,2,3,3,4,5,5,6,6,7][Math.random()*13|0];p={c:P[i],k:CO[[14,0,1,11,4,2,3,16][i]],x:3,y:0};if(!fits(p.c,p.x,p.y))me.end()};
+ const land=()=>{let out=false;p.c.forEach(([a,b])=>{if(p.y+b<0)out=true;else g[p.y+b][p.x+a]=p.k});
+  g=g.filter(r=>r.some(v=>!v));const k=R-g.length;while(g.length<R)g.unshift(Array(C).fill(0));
+  if(k){rows+=k;n+=[0,10,30,60,100][Math.min(4,k)];beep(660+k*110,.15)}n+=1;points('blocks',n);t=0;out?me.end():next()};
+ const down=()=>fits(p.c,p.x,p.y+1)?(p.y++,true):(land(),false);
+ const me={start(){points('blocks',0);next()},step(d){t+=d;if(t>Math.max(.13,.7-rows*.03)){t=0;down()}},
+  key(k){if(k=='left'&&fits(p.c,p.x-1,p.y))p.x--;if(k=='right'&&fits(p.c,p.x+1,p.y))p.x++;
+   if(k=='down'){let i=0;while(fits(p.c,p.x,p.y+1)&&i++<R)p.y++;land()}
+   if(k=='turn'||k=='up'){const c=p.c.map(([a,b])=>[-b||0,a]);for(const o of[0,-1,1,-2,2])if(fits(c,p.x+o,p.y)){p.c=c;p.x+=o;break}}},
+  tap(){me.key('turn')},
+  draw(x){x.fillStyle='#eceef5';x.fillRect(0,0,160,260);x.fillStyle='#fff';for(let i=0;i<C;i+=2)x.fillRect(i*Z,0,Z,260);
+   g.forEach((r,y)=>r.forEach((v,i)=>v&&cell(x,i*Z,y*Z,Z,v)));if(me.over)return;
+   let q=p.y;while(fits(p.c,p.x,q+1))q++;p.c.forEach(([a,b])=>cell(x,(p.x+a)*Z,(q+b)*Z,Z,'rgba(27,26,43,.13)'));p.c.forEach(([a,b])=>cell(x,(p.x+a)*Z,(p.y+b)*Z,Z,p.k))}};
+ return me})},
+snake(){board2d('snake',260,260,'Snake game. Swipe or use the arrows to steer.',[['left','Left',arrow(-90)],['up','Up',arrow(0)],['down','Down',arrow(180)],['right','Right',arrow(90)]],()=>{
+ const N=13,Z=20,D={left:[-1,0],right:[1,0],up:[0,-1],down:[0,1]};let b=[[6,6],[5,6],[4,6]],d=D.right,q=[],t=0,f;
+ const food=()=>{const free=[];for(let i=0;i<N*N;i++){const a=[i%N,i/N|0];if(!b.some(c=>c[0]==a[0]&&c[1]==a[1]))free.push(a)}f=free.length?pick(free):null};
+ const me={start(){food();points('snake',0,' · You can go through walls')},
+  key(k){const v=D[k],l=q.length?q[q.length-1]:d;if(v&&q.length<3&&v[0]!=-l[0]&&(v[0]!=l[0]||v[1]!=l[1]))q.push(v)},swipe(k){me.key(k)},
+  step(s){t+=s;if(t<Math.max(.085,.2-b.length*.004))return;t=0;d=q.shift()||d;const h=[(b[0][0]+d[0]+N)%N,(b[0][1]+d[1]+N)%N],ate=f&&h[0]==f[0]&&h[1]==f[1];if(!ate)b.pop();
+   if(b.some(c=>c[0]==h[0]&&c[1]==h[1]))return me.end();b.unshift(h);if(ate){beep(880,.08);points('snake',b.length-3);food();if(!f)me.end()}},
+  draw(x){for(let i=0;i<N*N;i++){x.fillStyle=(i%N+(i/N|0))%2?'#e4f5ec':'#f3fbf7';x.fillRect(i%N*Z,(i/N|0)*Z,Z,Z)}
+   if(f)spike(x,f[0]*Z+10,f[1]*Z+10,10,'#f5b900');b.forEach((c,i)=>cell(x,c[0]*Z,c[1]*Z,Z,i?i%2?CO[2]:'#0f9d6d':INK));
+   x.fillStyle='#fff';const[a,c]=b[0];[-4,4].forEach(o=>{x.beginPath();x.arc(a*Z+10+d[0]*3+(d[1]?o:0),c*Z+10+d[1]*3+(d[0]?o:0),2.5,0,7);x.fill()})}};
+ return me})},
+hop(){board2d('hop',260,280,'Flying game. Tap to fly up.',null,()=>{
+ const im=new Image;im.src='data:image/svg+xml,'+encodeURIComponent(face(mine).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="96" height="114" '));
+ let y=120,v=0,n=0,go=false,w=[],s=0;
+ const me={start(){points('hop',0,' · Tap to start')},tap(){go=true;v=-150},key(k){if(k=='up'||k=='turn')me.tap()},
+  step(d){if(!go)return;v+=430*d;y+=v*d;s-=d*(78+n*2);if(s<=0){s=150;w.push({x:270,g:45+Math.random()*100,c:pick([CO[4],CO[0],CO[3],CO[2]])})}
+   w.forEach(p=>{p.x-=d*(78+n*2);if(!p.ok&&p.x<30){p.ok=1;points('hop',++n);beep(760,.07)}});w=w.filter(p=>p.x>-40);
+   if(y>268||y<-30||w.some(p=>p.x<72&&p.x+34>48&&(y-11<p.g||y+13>p.g+100)))me.end()},
+  draw(x){x.fillStyle='#cfeeff';x.fillRect(0,0,260,280);x.fillStyle='#fff';[[40,60],[170,40],[110,190],[220,150]].forEach(([a,b])=>{x.beginPath();x.arc(a,b,14,0,7);x.arc(a+16,b+3,11,0,7);x.arc(a-15,b+4,9,0,7);x.fill()});
+   w.forEach(p=>{x.fillStyle=p.c;x.fillRect(p.x,0,34,p.g);x.fillRect(p.x,p.g+100,34,280);x.fillStyle='rgba(255,255,255,.35)';x.fillRect(p.x+5,0,6,p.g);x.fillRect(p.x+5,p.g+100,6,280)});
+   if(im.complete&&im.naturalWidth)x.drawImage(im,42,y-24,36,43);else{x.fillStyle=CO[1];x.beginPath();x.arc(60,y,14,0,7);x.fill()}}};
+ return me})},
+pop(){board2d('pop',260,280,'Bubble game. Tap the bubbles.',null,()=>{
+ let b=[],n=0,l=3,s=.3,fx=[];const say=()=>points('pop',n,` · ${l} ${l==1?'life':'lives'} left`),hurt=()=>{l--;beep(200,.15);say();if(l<=0)me.end()};
+ const me={start:say,
+  step(d){s-=d;if(s<=0){s=Math.max(.32,.95-n*.012);const r=17+Math.random()*13;b.push({x:r+Math.random()*(260-2*r),y:280+r,r,bad:n>4&&Math.random()<.2,c:pick([CO[14],CO[16],CO[13],CO[11],CO[15]]),v:48+n*1.1+Math.random()*25})}
+   for(const o of b){o.y-=o.v*d;if(o.y<-o.r){o.gone=1;if(!o.bad&&!me.over)hurt()}}b=b.filter(o=>!o.gone);fx.forEach(o=>o.t-=d);fx=fx.filter(o=>o.t>0)},
+  tap(x,y){const i=b.findLastIndex?b.findLastIndex(o=>Math.hypot(o.x-x,o.y-y)<o.r+7):b.findIndex(o=>Math.hypot(o.x-x,o.y-y)<o.r+7);if(i<0)return;const o=b.splice(i,1)[0];fx.push({...o,t:.2});if(o.bad)hurt();else{n++;beep(500+Math.random()*400,.07);say()}},
+  draw(x){x.fillStyle='#eaf4ff';x.fillRect(0,0,260,280);b.forEach(o=>{if(o.bad)return spike(x,o.x,o.y,o.r*1.15,INK),x.fillStyle='#fff',x.font='900 14px sans-serif',x.textAlign='center',x.fillText('!',o.x,o.y+6);x.fillStyle=o.c;x.beginPath();x.arc(o.x,o.y,o.r,0,7);x.fill();x.fillStyle='rgba(255,255,255,.75)';x.beginPath();x.arc(o.x-o.r*.35,o.y-o.r*.35,o.r*.22,0,7);x.fill()});
+   fx.forEach(o=>{x.strokeStyle=o.bad?CO[1]:o.c;x.lineWidth=3;x.beginPath();x.arc(o.x,o.y,o.r*(1.6-o.t*3),0,7);x.stroke()});
+   if(!n){x.fillStyle=INK;x.font='700 13px "Nunito Sans",sans-serif';x.textAlign='center';x.fillText('Tap the bubbles. Leave the black spikes alone.',130,24,250)}}};
+ return me})},
+pairs(){
+ const F=[];while(F.length<6){const a=rand();a[1]=[0,1,2,3,4,14][F.length];a[0]=(F.length*3+(Math.random()*3|0))%SHAPES.length;a[5]=(F.length*4+1+(Math.random()*4|0))%HATS.length;F.push(a)}
+ const D=shuf([...F.keys(),...F.keys()]),up=[],ok=new Set;let turns=0,lock=false;
+ $('#toy').innerHTML=toyHead('Match the Faces','Turn over two cards at a time')+`<div class="pr">${D.map((_,i)=>`<button data-t="flip" data-i="${i}" aria-label="Card ${i+1}, face down"></button>`).join('')}</div><div id="tov" hidden style="margin-top:12px"><button class="go" data-t="open" data-k="pairs">Play again</button></div>`;
+ const me=toy={flip(i){if(lock||ok.has(i)||up.includes(i))return;const B=j=>document.querySelector(`.pr [data-i="${j}"]`),open=j=>{B(j).innerHTML=face(F[D[j]]);B(j).className='up';B(j).setAttribute('aria-label',`Card ${j+1}, face ${D[j]+1}`)};
+  open(i);up.push(i);if(up.length<2)return;turns++;const[a,b]=up;$('#ts').textContent=`${turns} ${turns==1?'turn':'turns'}`;
+  if(D[a]==D[b]){[a,b].forEach(j=>{ok.add(j);B(j).className='up ok'});up.length=0;beep(880,.12);if(ok.size==12){const r=+arc.best.pairs||0;if(!r||turns<r){arc.best.pairs=turns;arcSave()}$('#ts').textContent=`Done in ${turns} turns! Best: ${arc.best.pairs}`;$('#tov').hidden=false}}
+  else{lock=true;setTimeout(()=>{if(toy!=me||!B(a))return;[a,b].forEach(j=>{B(j).innerHTML='';B(j).className='';B(j).setAttribute('aria-label',`Card ${j+1}, face down`)});up.length=0;lock=false},750)}}};
+ $('#toy').scrollIntoView({block:'start'})},
+cards(){
+ const nm=n=>({1:'A',11:'J',12:'Q',13:'K'}[n]||n),deal=()=>1+Math.random()*13|0;let c=deal(),bet=10,msg='Will the next card be higher or lower?',old=0;
+ // Fair odds: the likelier the guess, the less it pays
+ const win=p=>p?Math.max(1,Math.round(bet*(12-p)/p)):0;
+ const paint=()=>{if(bet>arc.coins)bet=[25,10,5].find(b=>b<=arc.coins)||5;const broke=arc.coins<5;
+  $('#toy').innerHTML=toyHead('Higher or Lower',`You have ${arc.coins} pretend coins`)+`<div class="cd">${old?`<span class="d sm">${nm(old)}</span>`:''}<span class="d">${nm(c)}</span></div><p role="status" style="text-align:center;font-weight:700;margin:10px 0">${msg}</p>${broke?'<button class="go" data-t="refill">Get 100 free coins</button>':
+  `<div class="seg" role="group" aria-label="Your bet">${[5,10,25].map(b=>`<button data-t="bet" data-i="${b}" aria-pressed="${bet==b}" ${b>arc.coins?'disabled':''}>Bet ${b}</button>`).join('')}</div><div class="tk hl"><button data-t="guess" data-i="1" ${c==13?'disabled':''}>Higher<small>${c==13?'Not possible':'wins '+win(13-c)}</small></button><button data-t="guess" data-i="-1" ${c==1?'disabled':''}>Lower<small>${c==1?'Not possible':'wins '+win(c-1)}</small></button></div>`}<p class="hint" style="margin-top:12px">Ace is low, King is high. The coins are only for fun: they’re free and worth nothing.</p>`};
+ toy={bet(i){bet=i;paint()},refill(){arc.coins=100;arcSave();msg='Here are 100 more. Higher or lower?';paint()},
+  guess(d){const n=deal(),w=win(d>0?13-c:c-1);old=c;if(n==c)msg='Same card! You keep your bet.';else if((n-c)*d>0){arc.coins=Math.min(1e6,arc.coins+w);msg=`Yes! You win ${w}.`;beep(880,.15)}else{arc.coins-=bet;msg=`No, you lose ${bet}.`;beep(240,.2)}c=n;arcSave();paint()}};
+ paint();$('#toy').scrollIntoView({block:'start'})}};
+app.addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b||b.disabled)return;const t=b.dataset.t,i=+b.dataset.i;
+ if(t=='open')toyShow(b.dataset.k);else if(t=='hub')toyShow('');else if(t=='key'){if(!e.detail&&toy&&!toy.over)toy.key?.(b.dataset.k)} // a real press is handled below; this is for keyboards and screen readers
+ else if(toy?.[t]){toy[t](i);if(!b.isConnected)document.querySelector(`#toy [data-t="${t}"][data-i="${i}"]:not([disabled])`)?.focus({preventScroll:true})}});
+let held=0;const letGo=()=>{clearTimeout(held);clearInterval(held)};
+app.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-t=key]');if(!b)return;letGo();const me=toy,k=b.dataset.k,go=()=>{if(toy==me&&me&&!me.over&&b.isConnected)me.key(k);else letGo()};go();
+ if(k=='left'||k=='right')held=setTimeout(()=>{held=setInterval(go,90)},260)});
+['pointerup','pointercancel','blur'].forEach(t=>addEventListener(t,letGo));app.addEventListener('contextmenu',e=>{if(e.target.closest('#toy'))e.preventDefault()});
+document.addEventListener('keydown',e=>{const k={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',' ':'turn'}[e.key];if(!k||!toy?.key||toy.over||$('#pad')?.hidden||!$('#pad')||ed.open||(e.key==' '&&e.target.tagName=='BUTTON'))return;e.preventDefault();toy.key(k)});
+
 const press=(k,i)=>document.querySelectorAll(`#pad [data-a=${k}]`).forEach((b,j)=>b.setAttribute('aria-pressed',j==i));
 const A={
  pen:d=>{S.pen=+d.i;press('pen',S.pen)},nib:d=>{S.nib=+d.i;press('nib',S.nib)},undo:()=>{S.ink.pop();paintPad();save()},wipe:()=>{if(S.ink.length&&!S.ink[S.ink.length-1].x)S.ink.push({x:1});paintPad();save()},
